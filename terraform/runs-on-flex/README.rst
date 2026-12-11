@@ -52,6 +52,10 @@ Files
 ``main.tf``
     The ``runs-on/runs-on/aws//modules/flex`` module with the settings carried over from the
     CloudFormation stack, the license-key lookup and the permissions boundary of the stack's roles.
+``cost-anomaly.tf``
+    AWS Cost Anomaly Detection on the stack's cost (``stack`` cost allocation tag), alerting
+    ``alert_email`` through an SNS topic of its own in us-east-2. The list has to confirm the
+    topic's email subscription once.
 ``variables.tf``
     All variables have defaults: ``stack_name`` (``runs-on-flex``), ``runs_on_environment``
     (``flex``), ``github_organization``, ``alert_email``, ``enable_admin_routes``
@@ -71,9 +75,10 @@ How it differs from the retired CloudFormation stack
   the denies in `terraform/runs-on-access/runs-on-flex.tf <../runs-on-access/runs-on-flex.tf>`_:
   IAM writes only on ``runs-on-flex-*`` roles and only with the ``runs-on-flex-boundary``
   permissions boundary, only the two AWS-managed policies the module attaches, no S3 but the
-  stack's cache bucket and this state, no role assumption, and us-east-2 only. Anything merged to
-  ``main`` here and approved in the ``runs-on-prod`` environment can therefore change any non-IAM
-  resource in us-east-2, not just this stack: review pull requests to this module as such.
+  stack's cache bucket and this state, no role assumption, and us-east-2 only (IAM, Budgets and
+  Cost Explorer are global). Anything merged to ``main`` here and approved in the ``runs-on-prod``
+  environment can therefore change any non-IAM resource in us-east-2, not just this stack: review
+  pull requests to this module as such.
 - **Upgrades** bump the module ``version`` in ``main.tf`` (with the lock file), not a template
   URL. Before a bump, check the new release's IAM role names and managed-policy attachments
   against ``flex_iam_resources`` and ``flex_managed_policies`` in ``runs-on-access``.
