@@ -55,5 +55,10 @@ module "runs_on" {
   # keeps Spot off.
   spot_circuit_breaker = "30/15/10"
   enable_cost_reports  = "daily"
-  app_budget_daily_usd = 10 # alert only, not a spending cap
+  # Alert only, not a spending cap. Mean + 2 standard deviations of the stack's daily cost from
+  # 2026-11-01 to 2026-12-01 (31 days from the stack's daily cost reports: mean $81, SD $35),
+  # when Spot quota errors were rare. It was exceeded on 1 of those 31 days, and on 4 of the 8
+  # days from 2026-12-02 to 2026-12-09, when Spot quota errors came most days. Recompute it from
+  # a longer history once the Spot vCPU quota is raised.
+  app_budget_daily_usd = 150
 }
