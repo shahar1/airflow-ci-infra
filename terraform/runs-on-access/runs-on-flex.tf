@@ -18,10 +18,10 @@
 # Roles of the Terraform (RunsOn Flex) workflow, which applies terraform/runs-on-flex from RunsOn's
 # Terraform module. No CloudFormation service role sits in between, so the apply role itself
 # creates the infrastructure: AdministratorAccess with denies on top. It writes IAM only under the
-# stack's own prefix, it acts only in us-east-2 (IAM and Budgets are global), it reaches no S3
-# bucket but the stack's cache buckets and its own state, and every role it creates carries the
-# runs-on-flex-boundary permissions boundary, so no role of the stack can be given more than the
-# boundary allows.
+# stack's own prefix, it acts only in us-east-2 (IAM, Budgets and Cost Explorer are global; Cost
+# Explorer's API is in us-east-1), it reaches no S3 bucket but the stack's cache buckets and its
+# own state, and every role it creates carries the runs-on-flex-boundary permissions boundary, so
+# no role of the stack can be given more than the boundary allows.
 locals {
   flex_stack = "runs-on-flex"
   flex_state = "arn:aws:s3:::airflow-ci-tfstate/tf-state/runs-on-flex.tfstate"
@@ -177,7 +177,7 @@ data "aws_iam_policy_document" "flex_apply_guardrails" {
   statement {
     sid         = "OnlyTheRunnersRegion"
     effect      = "Deny"
-    not_actions = ["iam:*", "budgets:*", "sts:*"]
+    not_actions = ["iam:*", "budgets:*", "ce:*", "sts:*"]
     resources   = ["*"]
     condition {
       test     = "StringNotEquals"
